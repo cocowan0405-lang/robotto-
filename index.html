@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Arduino BLE ロボットコントローラー</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-container">
+    <header class="header">
+      <h1>🤖 Robot Controller</h1>
+      <div class="connection-bar">
+        <span id="statusBadge" class="badge disconnected">未接続</span>
+        <button id="connectBtn" class="btn btn-primary">Bluetooth接続</button>
+      </div>
+    </header>
+
+    <!-- モード切替パネル -->
+    <section class="panel mode-panel">
+      <div class="mode-info">
+        <span class="label">動作モード</span>
+        <span id="modeText" class="mode-value">手動 (MANUAL)</span>
+      </div>
+      <label class="switch">
+        <input type="checkbox" id="autoModeToggle">
+        <span class="slider round"></span>
+      </label>
+    </section>
+
+    <!-- 自律モード中の表示 -->
+    <section id="autoOverlay" class="panel auto-banner hidden">
+      <div class="pulse-dot"></div>
+      <div>
+        <strong>自律走行モード稼働中</strong>
+        <p>白線回避＋測距センサーで自動走行中です。手動に戻すにはスイッチをOFFにしてください。</p>
+      </div>
+    </section>
+
+    <!-- センサーモニター -->
+    <section class="panel sensor-panel">
+      <div class="panel-title">センサーモニター（リアルタイム）</div>
+      <div class="sensor-grid">
+        <div class="sensor-card" id="cardP1">
+          <span class="s-name">フォト 前左</span>
+          <span class="s-val" id="valP1">---</span>
+          <span class="s-state" id="stateP1">待機</span>
+        </div>
+        <div class="sensor-card" id="cardP2">
+          <span class="s-name">フォト 前右</span>
+          <span class="s-val" id="valP2">---</span>
+          <span class="s-state" id="stateP2">待機</span>
+        </div>
+        <div class="sensor-card" id="cardP3">
+          <span class="s-name">フォト 後</span>
+          <span class="s-val" id="valP3">---</span>
+          <span class="s-state" id="stateP3">待機</span>
+        </div>
+        <div class="sensor-card" id="cardD1">
+          <span class="s-name">測距 左</span>
+          <span class="s-val" id="valD1">--- cm</span>
+          <span class="s-state" id="stateD1">待機</span>
+        </div>
+        <div class="sensor-card" id="cardD2">
+          <span class="s-name">測距 右</span>
+          <span class="s-val" id="valD2">--- cm</span>
+          <span class="s-state" id="stateD2">待機</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 閾値設定パネル -->
+    <section class="panel threshold-panel">
+      <div class="panel-title">反応しきい値の設定</div>
+      <div class="threshold-row">
+        <label for="photoThresholdInput">フォト反応値 (以上)</label>
+        <div class="input-group">
+          <input type="number" id="photoThresholdInput" value="1500" min="0" max="4095" step="50">
+          <button id="sendPhotoThBtn" class="btn-small btn-accent" disabled>反映</button>
+        </div>
+      </div>
+      <div class="threshold-row">
+        <label for="distThresholdInput">測距反応 (cm以下)</label>
+        <div class="input-group">
+          <input type="number" id="distThresholdInput" value="25" min="2" max="200" step="1">
+          <button id="sendDistThBtn" class="btn-small btn-accent" disabled>反映</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 手動操作パネル -->
+    <section id="manualControls" class="panel control-panel">
+      <div class="panel-title">
+        <span>手動操作 <span class="hint">(WASDキー / Spaceで停止)</span></span>
+        <span id="motionBadge" class="motion-badge">停止中</span>
+      </div>
+      <div class="d-pad">
+        <button class="d-btn up" data-cmd="F" aria-label="前進">▲<small>W</small></button>
+        <button class="d-btn left" data-cmd="L" aria-label="左折">◀<small>A</small></button>
+        <button class="d-btn stop" data-cmd="S" aria-label="停止">■<small>Space</small></button>
+        <button class="d-btn right" data-cmd="R" aria-label="右折">▶<small>D</small></button>
+        <button class="d-btn down" data-cmd="B" aria-label="後退">▼<small>S</small></button>
+      </div>
+
+      <div class="speed-control">
+        <div class="speed-header">
+          <label for="speedSlider">モーター速度</label>
+          <span id="speedValue">180</span>
+        </div>
+        <input type="range" id="speedSlider" min="80" max="255" value="180">
+      </div>
+    </section>
+
+    <!-- 緊急停止 -->
+    <button id="emergencyStopBtn" class="btn btn-danger" disabled>緊急停止 (STOP)</button>
+
+    <!-- 通信ログ -->
+    <section class="panel log-panel">
+      <div class="log-header">
+        <span>通信ログ</span>
+        <button id="clearLogBtn" class="btn-small">クリア</button>
+      </div>
+      <div id="logBox" class="log-box"></div>
+    </section>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
